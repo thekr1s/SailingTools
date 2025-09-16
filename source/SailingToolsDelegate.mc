@@ -55,18 +55,6 @@ class SailingToolsDelegate extends Ui.BehaviorDelegate {
 			selTimer.stop();
 			selTimer = null;
 			App.getApp().doubleSelect();
-		/*}
-		
-		// check for "double-click" of select button
-		var fireEvent = false;
-		if (lastSelectTime != null && lastSelectTime.subtract( Time.now() ).value() == 0) {
-			Sys.println( "time since last select: " + lastSelectTime.subtract( Time.now() ).value() );
-			fireEvent = true;
-		}
-		lastSelectTime = Time.now();
-		if (fireEvent) {
-			App.getApp().doubleSelect();
-			*/
 		} else {
 			// Start timer for single select 
 			selTimer = new Timer.Timer();

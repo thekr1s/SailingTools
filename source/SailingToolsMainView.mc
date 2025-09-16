@@ -34,9 +34,9 @@ class SailingToolsViewTemplate extends Ui.View {
     // state of this View here. This includes freeing resources from
     // memory.
     function onHide() {
-		self.bearingArrow = null;
-	    self.posnInfo = null; 
-	    self.lastPosnUpdate = null; 
+		// self.bearingArrow = null;
+	    // self.posnInfo = null; 
+	    // self.lastPosnUpdate = null; 
     }
     
 	// Handle Select button press

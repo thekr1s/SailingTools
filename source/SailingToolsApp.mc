@@ -3,6 +3,9 @@ using Toybox.System as Sys;
 using Toybox.WatchUi as Ui;
 using Toybox.ActivityRecording as Record;
 
+
+// var camControl = new CamControl();
+
 class SailingToolsApp extends App.AppBase {
 
 	var sailingToolsViews = [];
@@ -10,6 +13,7 @@ class SailingToolsApp extends App.AppBase {
 	var viewIndex = null;
 	var timerIndex = null;
 	var raceTimer = null;
+	var trackView = null;
 
     var posnInfo = null; // Position.Info object
     var lastPosnUpdate = null; // the time of the last position update
@@ -30,7 +34,8 @@ class SailingToolsApp extends App.AppBase {
 
     // onStart() is called on application start up
     function onStart(state) {
-        Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
+		// camControl.init();
+	    Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
         
 		if( Toybox has :ActivityRecording ) {
 			canRecord = true;
@@ -49,12 +54,15 @@ class SailingToolsApp extends App.AppBase {
 			session = null;
 		}
         Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
+		// camControl.stop();
     }
 
-    function onPosition(info) {
+    function onPosition(info as Toybox.Position.Info) as Void{
 		posnInfo = info;
         lastPosnUpdate = Time.now();
-        
+
+		// camControl.newPosition(info);
+
         if( useSmoothedPosn ) {
         	var posnInfo_5ago = null;
         	var heading, elapsed, speed;
@@ -82,14 +90,17 @@ class SailingToolsApp extends App.AppBase {
         	}
         }
         
-        sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
+		for (var i = 0; i < sailingToolsViews.size(); i++) {
+	        sailingToolsViews[i].setPosition(posnInfo, lastPosnUpdate);
+		}
     }
 
     // Return the initial view of your application here
     function getInitialView() {
 		// main view
-    		sailingToolsViews = [ new SailingToolsMainView() ];
-    		sailingToolsDelegates = [ new SailingToolsDelegate() ];
+		    trackView = new SailingToolsTrackView();
+    		sailingToolsViews = [ new SailingToolsMainView(), trackView ];
+    		sailingToolsDelegates = [ new SailingToolsDelegate(), new SailingToolsDelegate() ];
     		
     		// set up one target view
     		//sailingToolsViews.add( new SailingToolsTargetView() );
@@ -145,7 +156,7 @@ class SailingToolsApp extends App.AppBase {
 	
 	// Need to update position for current view when returning from a menu
 	function returnFromMenu() {
-        sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
+        // sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
 		Ui.requestUpdate();
 	}
 	
@@ -153,7 +164,7 @@ class SailingToolsApp extends App.AppBase {
 	function doubleSelect() {
 		addCurPosAsTarget("New Waypoint");
     	viewIndex = sailingToolsViews.size() - 1;
-        sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
+        // sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
 		Ui.switchToView(sailingToolsViews[viewIndex], sailingToolsDelegates[viewIndex], Ui.SLIDE_UP);
 	}
 	
@@ -186,13 +197,13 @@ class SailingToolsApp extends App.AppBase {
 	    	sailingToolsDelegates.add( new SailingToolsDelegate() );
 			
     		viewIndex = sailingToolsViews.size() - 1;
+	        sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
     		timerIndex = viewIndex;
 		} else {
 			viewIndex = timerIndex;
 		}
 		raceTimer.stopTimer(); // stop timer if it's already started
 		raceTimer.resetTimer();
-        sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
 		Ui.popView(Ui.SLIDE_UP); // Need to pop the menu, then switch views
 		Ui.switchToView(sailingToolsViews[viewIndex], sailingToolsDelegates[viewIndex], Ui.SLIDE_UP);
 	}
@@ -200,13 +211,13 @@ class SailingToolsApp extends App.AppBase {
 	// Load a saved waypoint as a target, then switch to that target
 	function loadSavedTarget( slotId ) {
 		Sys.println("Attempting to load from " + slotId );
-    		sailingToolsViews.add( new SailingToolsTargetView() );
-    		sailingToolsDelegates.add( new SailingToolsDelegate() );
-    		
-    		// Set target to current location
-    		sailingToolsViews[sailingToolsViews.size() - 1].loadFromSlot( slotId );
-    		
-    		viewIndex = sailingToolsViews.size() - 1;
+		sailingToolsViews.add( new SailingToolsTargetView() );
+		sailingToolsDelegates.add( new SailingToolsDelegate() );
+		
+		// Set target to current location
+		sailingToolsViews[sailingToolsViews.size() - 1].loadFromSlot( slotId );
+		
+		viewIndex = sailingToolsViews.size() - 1;
         sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
 		Ui.switchToView(sailingToolsViews[viewIndex], sailingToolsDelegates[viewIndex], Ui.SLIDE_UP);
 	}
@@ -225,7 +236,7 @@ class SailingToolsApp extends App.AppBase {
 				viewIndex = sailingToolsViews.size() - 1;
 			}
 			// make sure the new view knows our position
-	        sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
+	        // sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
 			Ui.switchToView(sailingToolsViews[viewIndex], sailingToolsDelegates[viewIndex], Ui.SLIDE_DOWN);
 		}
 	}
@@ -237,7 +248,7 @@ class SailingToolsApp extends App.AppBase {
 				viewIndex = 0;
 			}
 			// make sure the new view knows our position
-	        sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
+	        // sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
 			Ui.switchToView(sailingToolsViews[viewIndex], sailingToolsDelegates[viewIndex], Ui.SLIDE_UP);
 		}
 	}
