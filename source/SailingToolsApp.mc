@@ -4,7 +4,7 @@ using Toybox.WatchUi as Ui;
 using Toybox.ActivityRecording as Record;
 
 
-// var camControl = new CamControl();
+var camControl = new CamControl();
 
 class SailingToolsApp extends App.AppBase {
 
@@ -34,7 +34,7 @@ class SailingToolsApp extends App.AppBase {
 
     // onStart() is called on application start up
     function onStart(state) {
-		// camControl.init();
+		camControl.init();
 	    Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
         
 		if( Toybox has :ActivityRecording ) {
@@ -54,14 +54,13 @@ class SailingToolsApp extends App.AppBase {
 			session = null;
 		}
         Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
-		// camControl.stop();
     }
 
     function onPosition(info as Toybox.Position.Info) as Void{
 		posnInfo = info;
         lastPosnUpdate = Time.now();
 
-		// camControl.newPosition(info);
+		camControl.newPosition(info);
 
         if( useSmoothedPosn ) {
         	var posnInfo_5ago = null;
@@ -162,10 +161,10 @@ class SailingToolsApp extends App.AppBase {
 	
 	// Add current position as target, then switch to that target
 	function doubleSelect() {
-		addCurPosAsTarget("New Waypoint");
-    	viewIndex = sailingToolsViews.size() - 1;
-        // sailingToolsViews[viewIndex].setPosition(posnInfo, lastPosnUpdate);
-		Ui.switchToView(sailingToolsViews[viewIndex], sailingToolsDelegates[viewIndex], Ui.SLIDE_UP);
+		// addCurPosAsTarget("New Waypoint");
+    	// viewIndex = sailingToolsViews.size() - 1;
+		// Ui.switchToView(sailingToolsViews[viewIndex], sailingToolsDelegates[viewIndex], Ui.SLIDE_UP);
+		camControl.toggleRec();
 	}
 	
 	// send select event to current view, for context sensitive menu
@@ -255,22 +254,24 @@ class SailingToolsApp extends App.AppBase {
 	
 	
 	function saveAndExit() {
+		camControl.stop();
 		secTimer.stop();
 		if( session != null && session.isRecording() ) {
 			session.stop();
 			session.save();
 			session = null;
 		}
-		Ui.popView(Ui.SLIDE_IMMEDIATE); // This exits the app
+		Ui.popView(Ui.SLIDE_UP); // This exits the app
 	}
 	
 	function discardAndExit() {
+		camControl.stop();
 		secTimer.stop();
 		if( session != null && session.isRecording() ) {
 			session.stop();
 			session.discard();
 			session = null;
 		}
-		Ui.popView(Ui.SLIDE_IMMEDIATE); // This exits the app
+		Ui.popView(Ui.SLIDE_DOWN); // This exits the app
 	}
 }

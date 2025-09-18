@@ -29,7 +29,7 @@ class SailingToolsTrackView extends Ui.View {
             speedLog.add(0.1);
         }
 		self.bearingArrow = new BearingArrow();
-		self.bearingArrow.setColors( Gfx.COLOR_LT_GRAY, Gfx.COLOR_DK_GREEN );
+		self.bearingArrow.setColors( Gfx.COLOR_DK_GREEN, Gfx.COLOR_DK_GREEN );
     }
     
     function onLayout( dc ) {
@@ -63,53 +63,52 @@ class SailingToolsTrackView extends Ui.View {
     // Update the view
     function onUpdate(dc) {
         System.println("trackView update");
-        if (updated) {
-            dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_WHITE);
-            dc.clear();
-            dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_WHITE);
-            for (var i = 0; i < 25; i += 5) {
-                dc.fillRectangle(10, dc.getHeight() - 50 -  i * 5, 220, 2);
-            }
-            var s;
-            // dc.fillCircle(100,100,50);		
-            for (var i = 0; i < size; i++) {
-                var idx=(first+i)% size;
-                s = speedLog[idx];
-                var c;
-                if (s > 17.5) {c = Gfx.COLOR_RED;}
-                else  if (s >15 ) {c = Gfx.COLOR_ORANGE;}
-                else  if (s >12.5 ) {c = 0xFFFF00;}
-                else  if (s >10 ) {c = Gfx.COLOR_GREEN;}
-                else  if (s >7.5 ) {c = Gfx.COLOR_DK_GREEN;}
-                else  if (s >5 ) {c = Gfx.COLOR_BLUE;}
-                else {c = Gfx.COLOR_DK_BLUE;}
-                dc.setColor(c, Gfx.COLOR_TRANSPARENT);
-                // Sys.println(i + " " + s);
-                dc.fillRectangle(i*2+ 20, dc.getHeight() - 50 -  s * 5, 2, s * 5);
-            }
-            updated = false;
-            dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_TRANSPARENT);
+        dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_WHITE);
+        dc.clear();
+        camControl.drawStatus(dc);
+        dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_WHITE);
+        for (var i = 0; i < 25; i += 5) {
+            dc.fillRectangle(10, dc.getHeight() - 50 -  i * 5, 220, 2);
+        }
+        var s;
+        // dc.fillCircle(100,100,50);		
+        for (var i = 0; i < size; i++) {
+            var idx=(first+i)% size;
+            s = speedLog[idx];
+            var c;
+            if (s > 17.5) {c = Gfx.COLOR_RED;}
+            else  if (s >15 ) {c = Gfx.COLOR_ORANGE;}
+            else  if (s >12.5 ) {c = 0xFFFF00;}
+            else  if (s >10 ) {c = Gfx.COLOR_GREEN;}
+            else  if (s >7.5 ) {c = Gfx.COLOR_DK_GREEN;}
+            else  if (s >5 ) {c = Gfx.COLOR_BLUE;}
+            else {c = Gfx.COLOR_DK_BLUE;}
+            dc.setColor(c, Gfx.COLOR_TRANSPARENT);
+            // Sys.println(i + " " + s);
+            dc.fillRectangle(i*2+ 20, dc.getHeight() - 50 -  s * 5, 2, s * 5);
+        }
+        updated = false;
+        dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_TRANSPARENT);
 
-            dc.drawText(dc.getWidth() / 2,
-                75,
-                Graphics.FONT_NUMBER_THAI_HOT,
-                s.format("%2.1f"),
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(dc.getWidth() / 2,
+            75,
+            Graphics.FONT_NUMBER_THAI_HOT,
+            s.format("%2.1f"),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-            var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-            s = today.hour.format("%2d") + ":" + today.min.format("%02d") + ":" + today.sec.format("%02d");
+        var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        s = today.hour.format("%2d") + ":" + today.min.format("%02d") + ":" + today.sec.format("%02d");
 
-            dc.drawText(dc.getWidth() / 2,
-                8,
-                Graphics.FONT_LARGE,
-                s,
-                Graphics.TEXT_JUSTIFY_CENTER);
-            if (posnInfo) {
-                var heading_deg = posnInfo.heading * (180 / Math.PI);
-                if (heading_deg < 0) { heading_deg += 360; } // make sure degrees are positive
-                self.bearingArrow.draw( dc, heading_deg );
-            }
-            // camControl.drawStatus(dc);
+        dc.drawText(dc.getWidth() / 2,
+            8,
+            Graphics.FONT_LARGE,
+            s,
+            Graphics.TEXT_JUSTIFY_CENTER);
+        if (posnInfo) {
+            dc.setColor(Gfx.COLOR_ORANGE, Gfx.COLOR_TRANSPARENT);
+            var heading_deg = posnInfo.heading * (180 / Math.PI);
+            if (heading_deg < 0) { heading_deg += 360; } // make sure degrees are positive
+            self.bearingArrow.draw( dc, heading_deg );
         }
 
     }

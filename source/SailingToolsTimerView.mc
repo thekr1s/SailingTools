@@ -77,7 +77,6 @@ class SailingToolsTimerView extends SailingToolsViewTemplate {
 		var clockTimeDrawable = View.findDrawableById("clockTime");
 		clockTimeDrawable.setText(timeString);
 	
-	
 		var timerString = "";
 		var secToStart = 0;
 		var absSec = 0;
@@ -123,6 +122,7 @@ class SailingToolsTimerView extends SailingToolsViewTemplate {
 		
         // Call the parent onUpdate function to redraw the layout
         View.onUpdate(dc);
+		camControl.drawStatus(dc);
     }
 
 }

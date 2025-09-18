@@ -106,7 +106,7 @@ class SailingToolsTargetView extends SailingToolsViewTemplate {
     // loading resources into memory.
     function onShow() {
 		self.bearingArrow = new BearingArrow();
-		self.bearingArrow.setColors( Gfx.COLOR_LT_GRAY, Gfx.COLOR_RED );
+		self.bearingArrow.setColors( Gfx.COLOR_DK_GREEN, Gfx.COLOR_DK_GREEN );
     }
 
     // Update the view
@@ -209,7 +209,6 @@ class SailingToolsTargetView extends SailingToolsViewTemplate {
 				setTextColor( Gfx.COLOR_BLACK );
 				View.findDrawableById("targetBadPos").setColor(Gfx.COLOR_GREEN);
 			}
-
             
 	        // Call the parent onUpdate function to redraw the layout
 	        // We do this _after_ we've updated the layout elements
@@ -219,6 +218,7 @@ class SailingToolsTargetView extends SailingToolsViewTemplate {
             if ( self.bearingArrow != null ) { // If we're just being called from onLayout, we can't draw the bearing arrow
 				self.bearingArrow.draw( dc, bearing_deg - heading_deg );
             }
+	        camControl.drawStatus(dc);
 	        
         }
         else {
@@ -228,6 +228,7 @@ class SailingToolsTargetView extends SailingToolsViewTemplate {
 	        // Call the parent onUpdate function to redraw the layout
 	        // We do this _after_ we've updated the layout elements
 	        View.onUpdate(dc);
+	        camControl.drawStatus(dc);
         }
     }
     
