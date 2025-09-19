@@ -3,7 +3,6 @@ using Toybox.BluetoothLowEnergy;
 using Toybox.Time;
 using Toybox.WatchUi;
 using Toybox.Application as App;
-using Toybox.Position;
 using Toybox.Graphics;
 using Toybox.Application.Storage;
 
@@ -31,7 +30,6 @@ module BLEBarrel {
   const stateStartRec  = 3;
   const stateStarting  = 4;
   const stateStopping  = 5;
-  const state
   
   const SeqPos = 10;
 
@@ -40,8 +38,6 @@ module BLEBarrel {
   var elapsedRecTime;
   var clockTime;
   var lastTime = Time.now();
-  var GPSon = false;
-  var GPSaccuracy = Position.QUALITY_NOT_AVAILABLE;
   var connecting = false;
   var menuLevel = 1;
   var deviceName = "n/a";
@@ -354,7 +350,6 @@ module BLEBarrel {
 
       if (scanState == BluetoothLowEnergy.SCAN_STATE_SCANNING) {
         scanning = true;
-        state
         mMessage = "Scanning...\n" + scanTimeout;
         WatchUi.requestUpdate();
       } else {
@@ -541,9 +536,7 @@ module BLEBarrel {
       var temp64 = new [8]b;
       var sector = 0x4e;
 
-      GPSaccuracy = info.accuracy;
       WatchUi.requestUpdate();
-      // debug("[sendPosition] Accuracy: " + GPSaccuracy);
 
       if (device == null or recState != stateStartRec) {
         return;
@@ -647,7 +640,6 @@ module BLEBarrel {
       if (device) {
         BluetoothLowEnergy.unpairDevice(device);
       }
-      Position.enableLocationEvents(Position.LOCATION_DISABLE, null);
     }
   }
 }
