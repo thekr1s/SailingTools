@@ -8,14 +8,6 @@ using Toybox.Graphics;
 using Toybox.Application.Storage;
 
 module BLEBarrel {
-  // const DEVICE_NAME = "ONE "; // Full name is "ONE R DV6W5S";
-  // const DEVICE_NAME2 = "GO2 ";
-  // const DEVICE_NAME3 = "X3 "; // Full name is "X3 7MN5JB";
-  // const DEVICE_NAME4 = "GO3 ";
-  // const DEVICE_NAME5 = "Ace ";
-  // const DEVICE_NAME6 = "X4 ";
-  // const DEVICE_NAME7 = "GO 3";
-
   const LBS_SERVICE = BluetoothLowEnergy.stringToUuid(
     "0000BE80-0000-1000-8000-00805F9B34FB"
   ); // Camera Service entry point
@@ -31,10 +23,16 @@ module BLEBarrel {
   const stateCmdErr = 34; // Byte Array starts with a "34" Error message when an invalid command is sent.
   const stateStandby = [0x7, 0, 0, 0, 0x5, 0, 0]b;
   const responseSig = [0x00, 0x00, 0x04, 0x00, 0x00]b;
-  const stateStopRec = 0;
-  const stateStartRec = 1;
-  const stateStarting = 2;
-  const stateStopping = 3;
+
+  const stateRegistered= 0;
+  const stateScanning  = 1;
+  const stateConnected = 0;
+  const stateStopRec   = 2;
+  const stateStartRec  = 3;
+  const stateStarting  = 4;
+  const stateStopping  = 5;
+  const state
+  
   const SeqPos = 10;
 
   var recState = stateStopRec;
@@ -253,6 +251,7 @@ module BLEBarrel {
     }
 
     function onCharacteristicChanged(ch, value) {
+      debug("onCharacteristicChanged " + ch.getUuid() + " " + value.size() + " " + value);
       // except for keep alive mesages that are 7 bytes long all others are at least 16 bytes long
       if (value.size() >= 18) {
         // messages are cut into 20 bytes max length (but can be shorter)
@@ -299,6 +298,7 @@ module BLEBarrel {
     }
 
     function onCharacteristicWrite(ch, st) {
+      debug("onCharacteristicWrite " + ch.getUuid() + " " + st);
       // we need to wait before sending the next ble message.
       // this function is called only when the previous message has been writen to the camera (successfuly or not)
       if (queue.size() > 0) {
@@ -325,7 +325,7 @@ module BLEBarrel {
     }
 
     function onProfileRegister(uuid, status) {
-      debug("registered: " + uuid + " " + status);
+      debug("onProfileRegister: " + uuid + " " + status);
     }
 
     // Called by open() function, part of initialization process.
@@ -354,6 +354,7 @@ module BLEBarrel {
 
       if (scanState == BluetoothLowEnergy.SCAN_STATE_SCANNING) {
         scanning = true;
+        state
         mMessage = "Scanning...\n" + scanTimeout;
         WatchUi.requestUpdate();
       } else {
@@ -369,6 +370,7 @@ module BLEBarrel {
     }
 
     function onConnectedStateChanged(dev, state) {
+      debug("onConnectedStateChanged " + dev);
       // debug("connected: " + dev.getName() + " " + dev.isConnected() + " " + state);
       mMessage = currentLabel + "\n" + startMessage;
       WatchUi.requestUpdate();
@@ -389,29 +391,8 @@ module BLEBarrel {
           scanning = true;
           device = null;
           open();
-          //			try {
-          //				BluetoothLowEnergy.setScanState(BluetoothLowEnergy.SCAN_STATE_SCANNING);
-          //			} catch (ex) {
-          //			    debug("[onConStateChg] On exception: " + ex.getErrorMessage());
-          //		    }
         }
       }
-    }
-
-    private function connect(result) {
-      // debug("[connect] " + result.getDeviceName());
-      try {
-        BluetoothLowEnergy.setScanState(BluetoothLowEnergy.SCAN_STATE_OFF);
-        // debug("[connect] scanning OFF");
-      } catch (ex) {
-        debug("[connect] scan OFF exception: " + ex.getErrorMessage());
-      }
-      try {
-        device = BluetoothLowEnergy.pairDevice(result);
-      } catch (ex) {
-        debug("[Connect] Pair exception: " + ex.getErrorMessage());
-      }
-      // debug("[connect] is Connected " + device.isConnected());
     }
 
     //	private function dumpUuids(iter) {
@@ -425,7 +406,7 @@ module BLEBarrel {
       //		debug("scan results");
       var uuids;
       // var name;
-      // var rssi;
+      var rssi;
       var iter;
 
       for (
@@ -435,60 +416,39 @@ module BLEBarrel {
       ) {
         uuids = result.getServiceUuids();
         deviceName = result.getDeviceName();
-        // rssi = result.getRssi();
+        rssi = result.getRssi();
 
-        // debug("[onScanResults] device: " + name + " rssi: " + rssi);
-        //			dumpUuids(uuids);
+        debug("[onScanResults] device: " + deviceName + " rssi: " + rssi);
+        			// dumpUuids(uuids);
 
         //search for an insta360 device based on service UUID
         for (iter = uuids.next(); iter != null; iter = uuids.next()) {
-          //				debug("uuid: " + iter);
+          debug("onScanResults " + iter);
           menuLevel = 0;
           if (iter.equals(LBS_SERVICE) and deviceName != null) {
             // debug("Connect " + iter);
             if (deviceName.substring(0, 3).equals("ONE")) {
               menuLevel = 1;
-            }
-            if (deviceName.substring(0, 3).equals("X3 ")) {
+            } else if (deviceName.substring(0, 3).equals("X3 ")) {
               menuLevel = 1;
-            }
-
-            if (deviceName.substring(0, 3).equals("X4 ")) {
+            } else if (deviceName.substring(0, 3).equals("X4 ")) {
+              menuLevel = 2;
+            } else if (deviceName.substring(0, 3).equals("X5 ")) {
               menuLevel = 2;
             }
-            if (deviceName.substring(0, 3).equals("X5 ")) {
-              menuLevel = 2;
+            try {
+              BluetoothLowEnergy.setScanState(
+                BluetoothLowEnergy.SCAN_STATE_OFF
+              );
+              device = BluetoothLowEnergy.pairDevice(result);
+              // debug("[connect] scanning OFF");
+            } catch (ex) {
+              debug("[connect] scan OFF exception: " + ex.getErrorMessage());
             }
-            connect(result);
             return;
           }
         }
 
-        //			if (name != null) {
-        //				// debug ("device name: [" + name.substring(0,4) +"]");
-        //				if (DEVICE_NAME.equals(name.substring(0,4)) or
-        //					DEVICE_NAME2.equals(name.substring(0,4)) or
-        //					DEVICE_NAME3.equals(name.substring(0,3)) or
-        //					DEVICE_NAME4.equals(name.substring(0,4)) or
-        //					DEVICE_NAME5.equals(name.substring(0,4)) or
-        //					DEVICE_NAME6.equals(name.substring(0,3)) or
-        //					DEVICE_NAME7.equals(name.substring(0,4))) {
-        //
-        //						//For Ace & Ace pro devices, only "Default Video" mode is supported.
-        //						if (DEVICE_NAME5.equals(name.substring(0,4)) or
-        //						    DEVICE_NAME7.equals(name.substring(0,4))) {
-        //							menuLevel = 0;
-        //						}
-        //
-        //						try {
-        //							Storage.setValue("device", result);
-        //						} catch (ex) {
-        //			    			debug("[onScanResult] storage write exception " + ex.getErrorMessage());
-        //						}
-        //						connect(result);
-        //					return;
-        //				}
-        //			}
         scanTimeout--;
         mMessage = "Scanning...\n" + scanTimeout;
         WatchUi.requestUpdate();
@@ -656,7 +616,6 @@ module BLEBarrel {
     }
 
     function open() {
-      var temp;
 
       // Check if watch is touch screen capable
       if (System.getDeviceSettings().isTouchScreen) {
@@ -668,6 +627,7 @@ module BLEBarrel {
       debug(
         "[open] Start Scan, CIQ V " + System.getDeviceSettings().monkeyVersion
       );
+      debug("RWA");
       registerProfiles();
       BluetoothLowEnergy.setScanState(BluetoothLowEnergy.SCAN_STATE_SCANNING);
       // try to connect directly to the last known device.
